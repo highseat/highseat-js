@@ -105,23 +105,23 @@ inject({ site: "site_1", src: "/3f9a0c1e2b", outbound: false, downloads: false, 
 // @ts-expect-error The site id is required.
 inject({ src: "/3f9a0c1e2b" })
 
-void ({ site: "site_1", src: "/3f9a0c1e2b" } satisfies HighseatProps)
+;({ site: "site_1", src: "/3f9a0c1e2b" }) satisfies HighseatProps
 
 // @ts-expect-error The React component needs the site id.
-void ({ src: "/3f9a0c1e2b" } satisfies HighseatProps)
+;({ src: "/3f9a0c1e2b" }) satisfies HighseatProps
 
 // The component takes the site's own user id, `null` once signed out, or `undefined` while loading.
-void ({ site: "site_1", userId: "user_1" } satisfies HighseatProps)
-void ({ site: "site_1", userId: 42 } satisfies HighseatProps)
-void ({ site: "site_1", userId: null } satisfies HighseatProps)
-void ({ site: "site_1", userId: undefined } satisfies HighseatProps)
-void ({ userId: "user_1" } satisfies NextHighseatProps)
+;({ site: "site_1", userId: "user_1" }) satisfies HighseatProps
+;({ site: "site_1", userId: 42 }) satisfies HighseatProps
+;({ site: "site_1", userId: null }) satisfies HighseatProps
+;({ site: "site_1", userId: undefined }) satisfies HighseatProps
+;({ userId: "user_1" }) satisfies NextHighseatProps
 
 // @ts-expect-error `userId` takes an id, not the user object.
-void ({ site: "site_1", userId: { id: "user_1" } } satisfies HighseatProps)
+;({ site: "site_1", userId: { id: "user_1" } }) satisfies HighseatProps
 
 // @ts-expect-error The Next.js component takes an id, not the user object.
-void ({ userId: { id: "user_1" } } satisfies NextHighseatProps)
+;({ userId: { id: "user_1" } }) satisfies NextHighseatProps
 
 useIdentify("user_1")
 useIdentify(42)
@@ -135,14 +135,14 @@ useIdentify()
 useIdentify({ id: "user_1" })
 
 // @ts-expect-error The prop is `userId`, so a user object under `user` is caught too.
-void ({ site: "site_1", user: { id: "user_1" } } satisfies HighseatProps)
+;({ site: "site_1", user: { id: "user_1" } }) satisfies HighseatProps
 
 // The Next.js entry point exports the same hook.
-void (useNextIdentify satisfies typeof useIdentify)
+useNextIdentify satisfies typeof useIdentify
 
 // The Next.js component reads the site id from the environment.
-void ({} satisfies NextHighseatProps)
-void ({ hashRouting: true } satisfies NextHighseatProps)
+;({}) satisfies NextHighseatProps
+;({ hashRouting: true }) satisfies NextHighseatProps
 
 const proxy = createProxy({ secret: "hs_secret_1", clientIp: "vercel" })
 
@@ -164,7 +164,7 @@ void proxy("https://example.com/")
 
 // The config keeps its own type, so Next.js still checks every other field.
 const config = withHighseat({ reactStrictMode: true, rewrites: async () => [] })
-void (config.reactStrictMode satisfies boolean)
+config.reactStrictMode satisfies boolean
 
 // The server's track() takes the same names and properties, then who the event belongs to.
 declare const request: Request

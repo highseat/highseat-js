@@ -24,4 +24,4 @@ jobs:
     permissions:
       contents: write
       id-token: write
-    uses: underpinhq/underpin/.github/workflows/public-release.yml@6900c700bb433753dc00f36df7e42a0fdf8aec1b # @underpin/config@1.12.1
+    uses: underpinhq/underpin/.github/workflows/public-release.yml@d762633406ad60e434c0aaabbaba4cc02b912202 # @underpin/config@1.16.1

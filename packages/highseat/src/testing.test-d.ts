@@ -13,12 +13,10 @@ tracker.track("report_exported", { format: "csv" })
 
 // A built-in event's properties keep their declared type.
 const download: TrackedEvent<"file_download"> | undefined = tracker.getEvents("file_download")[0]
-const url: string | undefined = download?.properties.url
+download?.properties.url satisfies string | undefined
 
 // @ts-expect-error A built-in event's properties are checked by the test tracker too.
 tracker.track("file_download", { href: "https://example.com/guide.pdf" })
 
 // @ts-expect-error The record is the test's to read, not to replace.
 tracker.events = []
-
-void url

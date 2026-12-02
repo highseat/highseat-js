@@ -15,8 +15,7 @@ tracker.track("singup", { plan: "pro" })
 tracker.getEvents("singup")
 
 // The recorded properties take the registered shape.
-const plan: "free" | "pro" | undefined = tracker.getEvents("signup")[0]?.properties.plan
+tracker.getEvents("signup")[0]?.properties.plan satisfies "free" | "pro" | undefined
 
 // The server's own built-in event is known without a `Register` entry.
 tracker.getEvents("mcp_tool_call")
-void plan

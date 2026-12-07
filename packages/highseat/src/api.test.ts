@@ -248,4 +248,56 @@ describe("paginate", () => {
 
     expect(calls).toHaveLength(1)
   })
+
+  test("walks every site the credential reaches", async () => {
+    const pages: Record<string, { data: { domain: string }[]; nextCursor: string | null }> = {
+      first: { data: [{ domain: "a.test" }], nextCursor: "second" },
+      second: { data: [{ domain: "b.test" }], nextCursor: null },
+    }
+    const { calls, fetch } = createFetch(({ url }) =>
+      Response.json(pages[new URL(url).searchParams.get("cursor") ?? "first"]),
+    )
+    const api = createApi({ token: "key", baseUrl: "https://api.test/v1", fetch })
+
+    const sites = await api.paginate.listSites({ limit: 1 }).toArray()
+
+    expect(sites.map(site => site.domain)).toEqual(["a.test", "b.test"])
+    expect(calls.map(call => call.url)).toEqual([
+      "https://api.test/v1/sites?limit=1",
+      "https://api.test/v1/sites?limit=1&cursor=second",
+    ])
+  })
+
+  test("walks every value of one event property", async () => {
+    const values: Record<string, { value: string; count: number }[]> = {
+      first: [
+        { value: "https://a.test", count: 9 },
+        { value: "https://b.test", count: 4 },
+      ],
+      second: [{ value: "https://c.test", count: 1 }],
+    }
+    const { calls, fetch } = createFetch(({ url }) => {
+      const cursor = new URL(url).searchParams.get("cursor") ?? "first"
+      return Response.json({
+        data: [{ key: "url", count: 14, values: values[cursor] }],
+        nextCursor: cursor === "first" ? "second" : null,
+        meta: {},
+      })
+    })
+    const api = createApi({ token: "key", baseUrl: "https://api.test/v1", fetch })
+
+    const properties = await api.paginate
+      .getEventProperties({ site: "example.com", name: "click_website", key: "url", limit: 500 })
+      .toArray()
+
+    expect(properties.flatMap(property => property.values.map(row => row.value))).toEqual([
+      "https://a.test",
+      "https://b.test",
+      "https://c.test",
+    ])
+    expect(calls.map(call => call.url)).toEqual([
+      "https://api.test/v1/sites/example.com/properties?name=click_website&key=url&limit=500",
+      "https://api.test/v1/sites/example.com/properties?name=click_website&key=url&limit=500&cursor=second",
+    ])
+  })
 })

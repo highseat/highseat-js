@@ -73,6 +73,29 @@ export async function walksPages(): Promise<void> {
 
   const notes = await api.paginate.listNotes({ site: "example.com" }).toArray()
   console.log(notes.map(note => note.text))
+
+  const properties = api.paginate.getEventProperties({
+    site: "example.com",
+    key: "url",
+    limit: 500,
+  })
+  for await (const property of properties) console.log(property.values.map(row => row.count))
+
+  const sites = await api.paginate.listSites({ limit: 100 }).toArray()
+  console.log(sites.map(site => site.domain))
+  const overviews = await api.paginate.listSiteOverviews().toArray()
+  console.log(overviews.map(site => site.visitors))
+  const funnel = api.paginate.getFunnel({
+    site: "example.com",
+    id: "fnl_one",
+    breakdown: "country",
+  })
+  for await (const row of funnel) console.log(row.name)
+  const preview = api.paginate.getFunnelPreview({
+    site: "example.com",
+    step: ["page:/pricing", "event:Signup"],
+  })
+  for await (const row of preview) console.log(row.steps.length)
 }
 
 export async function refusesMistakes(): Promise<void> {

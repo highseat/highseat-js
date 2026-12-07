@@ -1,5 +1,30 @@
 # highseat
 
+## 0.13.0
+
+### Minor Changes
+
+- `getEventProperties` pages through every value of one property. With `key`, pass `limit` (1–500, default 50) and the previous page's `nextCursor` as `cursor`, or let `api.paginate.getEventProperties()` walk the pages. Each page answers the property once, with `count` covering all its values and one page of `values` by count, largest first. A key with thousands of values, such as the `url` of every clicked link, now reads in full rather than its top 50.
+
+  ```ts
+  for await (const property of api.paginate.getEventProperties({
+    site: "example.com",
+    name: "click_website",
+    key: "url",
+    limit: 500,
+  })) {
+    for (const { value, count } of property.values) console.log(value, count)
+  }
+  ```
+
+  A call with `key` and no `limit` answers the first 50 values, as it did before, now with a `nextCursor` to the rest. Without `key`, the answer is unchanged: every key on one page, each with its 50 most common values. `getReportResults` pages a saved list by property the same way, 50 values a page by default.
+
+  Every list in the API now pages the same way:
+
+  - `listSites` and `listSiteOverviews` take `limit` (1–500, default 500) and `cursor`, in the same order as before. A cursor resumes after the place its last site had, so a site moved in the dashboard during a walk is the only one it can skip or repeat. `api.paginate.listSites()` and `api.paginate.listSiteOverviews()` walk them. An overview counts visitors only for the sites on its page.
+  - `getFunnel` and `getFunnelPreview` page a breakdown by `cursor`, largest first step first. `limit` is now the page size, 1–500 with the same default of 10, where it used to cap the rows at 50. `api.paginate.getFunnel()` and `api.paginate.getFunnelPreview()` walk them.
+  - `cursor` takes up to 8192 characters on every list, `listNotes` included.
+
 ## 0.12.0
 
 ### Minor Changes

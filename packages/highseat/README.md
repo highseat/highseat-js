@@ -8,7 +8,7 @@ Highseat analytics for JavaScript: typed tracking, a first-party proxy and frame
 npm install highseat
 ```
 
-Switching from Plausible? [Migrate from Plausible](https://highseat.com/migrate-from-plausible) explains how to import daily totals or transfer individual events from self-hosted Plausible.
+Switching from Plausible? [Migrate from Plausible](https://highseat.com/guides/migrate-from-plausible) explains how to import daily totals or transfer individual events from self-hosted Plausible.
 
 ## Entry points
 
@@ -192,6 +192,8 @@ identify(user.id)
 A few names are built in, with typed properties: `signup`, `login`, `purchase`, `subscription_started`, `trial_started`, `file_download`, `outbound_link_click` and `404`. Declare your own, and make a misspelt name a type error, by augmenting `Register` in any file your compiler sees:
 
 ```ts
+import "highseat"
+
 declare module "highseat" {
   interface Register {
     events: {

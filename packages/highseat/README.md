@@ -8,6 +8,8 @@ Highseat analytics for JavaScript: typed tracking, a first-party proxy and frame
 npm install highseat
 ```
 
+Switching from Plausible? [Migrate from Plausible](https://highseat.com/migrate-from-plausible) explains how to import daily totals or transfer individual events from self-hosted Plausible.
+
 ## Entry points
 
 | Import | Contents | Needs |

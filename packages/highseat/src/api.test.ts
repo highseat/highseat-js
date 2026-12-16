@@ -6,13 +6,11 @@ interface Call {
   init: RequestInit
 }
 
-/** Two pages of `getPages`, by the cursor that reads each. */
 const PAGES: Record<string, { data: { path: string }[]; nextCursor: string | null }> = {
   first: { data: [{ path: "/" }, { path: "/pricing" }], nextCursor: "second" },
   second: { data: [{ path: "/blog" }], nextCursor: null },
 }
 
-/** A `fetch` that records its calls and answers with the given response. */
 function createFetch(answer: (call: Call, index: number) => Response) {
   const calls: Call[] = []
 
@@ -25,7 +23,6 @@ function createFetch(answer: (call: Call, index: number) => Response) {
   return { calls, fetch: fetch as typeof globalThis.fetch }
 }
 
-/** A `fetch` answer refusing the call with `429`. */
 function refuse(code: string, retryAfter?: string) {
   const headers = retryAfter === undefined ? undefined : { "Retry-After": retryAfter }
   return Response.json({ error: { code } }, { status: 429, headers })

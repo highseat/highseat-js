@@ -4,17 +4,14 @@ import path from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 
 /**
- * Checks the built package: every subpath loads on its own in a fresh Node process, through
- * `import` and through `require`, and its import graph reaches no package outside the frameworks
- * that subpath names. A site that never installs React must be able to import `highseat` and
- * `highseat/proxy`, and Next.js loads `next.config.ts` with `require`. Run after `build`.
+ * Check each built entry in isolation. Next.js can require its config dependencies, and a
+ * non-React site must be able to load the base client and proxy without React installed.
  */
 
 interface PackageManifest {
   exports: Record<string, { default?: string }>
 }
 
-// The packages each subpath may import. A new subpath fails the check until it is listed here.
 const ALLOWED_IMPORTS: Record<string, string[]> = {
   ".": [],
   "./next": ["next", "react"],
@@ -48,7 +45,6 @@ function getPackageName(specifier: string): string {
   return specifier.startsWith("@") ? parts.slice(0, 2).join("/") : (parts[0] ?? specifier)
 }
 
-// Follows relative imports through the built files and collects every other specifier.
 function collectImports(entry: string): Set<string> {
   const packages = new Set<string>()
   const visited = new Set<string>()

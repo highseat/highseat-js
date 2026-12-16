@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { createTracker, flush, track } from "./server"
 import type { DryRunEvent, TrackError, TrackerOptions } from "./server"
+import { withEnv } from "./test/env"
 
 interface Sent {
   url: string
@@ -49,17 +50,6 @@ function getEvent(index = 0) {
   const event = getEvents()[index]
   if (!event) throw new Error(`No event ${index} was sent`)
   return event
-}
-
-/** Runs `run` with environment variables set, removing them afterwards. */
-async function withEnv(values: Record<string, string>, run: () => Promise<void>) {
-  Object.assign(process.env, values)
-
-  try {
-    await run()
-  } finally {
-    for (const name of Object.keys(values)) delete process.env[name]
-  }
 }
 
 beforeEach(() => {
@@ -324,13 +314,11 @@ describe("createTracker", () => {
 
     expect(mostOpen).toBe(1)
     expect(sent.map(request => request.events.length)).toEqual([25, 25, 10])
-    // The batch the 429 answered went first again, ahead of the rest.
     expect(getEvent(0).properties).toEqual({ index: "0" })
   })
 
   test("in an outage, keeps at most 1000 events, then stops at close's deadline", async () => {
     const highseat = tracker({
-      // An ingest that never answers until the request is abandoned.
       fetch: (_input, init) =>
         new Promise((_resolve, reject) => {
           init?.signal?.addEventListener("abort", () => reject(init.signal?.reason))

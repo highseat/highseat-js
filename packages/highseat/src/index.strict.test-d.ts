@@ -1,7 +1,5 @@
 import { track } from "highseat"
 
-// Strict mode is a property of the whole program, so this file compiles on its own, through
-// `tsconfig.strict.json`, apart from the rest of the suite.
 declare module "highseat" {
   interface Register {
     events: {

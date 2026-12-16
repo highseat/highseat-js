@@ -4,15 +4,9 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 
 /**
- * Builds the Next.js App Router app in `fixtures/next-app` against the packed package, the
- * tarball npm would receive. Its root layout renders `<Highseat />` from `highseat/next` with
- * Cache Components on, and a client component calls `useIdentify`, so `next build` prerenders
- * both across the client boundary.
- *
- * Each build, with Turbopack and with webpack, gets `HIGHSEAT_PATH`, and the server it starts
- * does not, as in a Docker image that takes the path as a build argument. A page rendered at
- * request time must still load the tracker from the path. `<Embed />` crosses the same boundary
- * from a server page, and its credit link must be in the HTML. Run after `build`.
+ * Build the packed fixture with both Next.js bundlers to exercise the server and client
+ * boundary. Supply the proxy path only at build time and check that request-time rendering
+ * retains it. The embed credit must appear in the initial HTML.
  */
 
 const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
@@ -32,7 +26,6 @@ function run(command: string, args: string[], options: SpawnSyncOptions): string
   return output
 }
 
-/** The HTML of each pathname from `next start`, with `HIGHSEAT_PATH` dropped from its env. */
 async function fetchWithoutPath(...pathnames: string[]): Promise<string[]> {
   // The server gets its own process group, so killing the group stops Next.js as well as Bun.
   const server = spawn("env", ["-u", "HIGHSEAT_PATH", "bun", "run", "start", "--port", PORT], {
@@ -63,14 +56,12 @@ async function fetchWithoutPath(...pathnames: string[]): Promise<string[]> {
 const tarball = run("npm", ["pack", "--silent", "--pack-destination", FIXTURE], { cwd: DIST })
 renameSync(path.join(FIXTURE, tarball.trim()), path.join(FIXTURE, "highseat.tgz"))
 
-// Every pack has the same name and version, so `--force` stops Bun reusing a cached one. The
-// lockfile is deleted too, since Bun installs the hash it pins.
+// Packs share a version. Clear the pinned hash and force Bun to install the new tarball.
 rmSync(path.join(FIXTURE, "bun.lock"), { force: true })
 run("bun", ["install", "--force"], { cwd: FIXTURE })
 
 for (const bundler of ["--turbopack", "--webpack"]) {
-  // Webpack's cache keys a package by its version, which every pack shares, so a kept cache
-  // builds the previous pack.
+  // Webpack caches by version, which stays the same across builds of the fixture.
   rmSync(path.join(FIXTURE, ".next"), { force: true, recursive: true })
 
   // The fixture's `.env.production` sets the site id. The proxy path is set for the build alone.

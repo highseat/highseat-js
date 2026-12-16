@@ -1,6 +1,5 @@
 import { type ApiResult, createApi, type PageIterator } from "highseat/api"
 
-/** True only when both types are the same, optional members included. */
 type Equal<Left, Right> =
   (<Type>() => Type extends Left ? 1 : 2) extends <Type>() => Type extends Right ? 1 : 2
     ? true

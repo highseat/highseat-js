@@ -15,15 +15,12 @@ const config: UserConfig = defineConfig({
   format: "esm",
   platform: "neutral",
   dts: true,
-  // One built file per source module. A shared chunk would move the React component out of
-  // `react.js`, the file that carries "use client", and `next.js` would import it from there
-  // without a client boundary, so a server layout would render its hooks on the server.
+  // Preserve the client boundary in react.js. A shared chunk could run its hooks on the server.
   unbundle: true,
   hash: false,
   sourcemap: true,
   outExtensions: () => ({ js: ".js", dts: ".d.ts" }),
-  // Rolldown warns that a module's "use client" may be lost in bundling. Each module is its own
-  // file, so it is kept, and `check-exports` fails the build of a client module that lost it.
+  // The export check verifies that each client file keeps its directive.
   checks: { moduleLevelDirective: false },
 })
 

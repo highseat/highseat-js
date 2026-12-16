@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test, vi } from "vitest"
 import { withHighseat } from "./next"
+import { withEnv } from "./test/env"
 
 const PATH = "/3f9a0c1e2b"
 const PROXY_REWRITE = { source: PATH, destination: "/api/highseat" }
@@ -7,19 +8,6 @@ const PROXY_REWRITE = { source: PATH, destination: "/api/highseat" }
 afterEach(() => {
   vi.restoreAllMocks()
 })
-
-/** Runs `run` under another `NODE_ENV`, the mode `next build` and `next dev` set. */
-async function withNodeEnv(mode: string, run: () => Promise<void>) {
-  const previous = process.env.NODE_ENV
-  process.env.NODE_ENV = mode
-
-  try {
-    await run()
-  } finally {
-    if (previous === undefined) delete process.env.NODE_ENV
-    else process.env.NODE_ENV = previous
-  }
-}
 
 describe("withHighseat", () => {
   test("rewrites the proxy path to the route handler before any file is served", async () => {
@@ -88,7 +76,7 @@ describe("withHighseat", () => {
       const own = { source: "/blog/:slug", destination: "/posts/:slug" }
 
       for (const mode of ["production", "development"]) {
-        await withNodeEnv(mode, async () => {
+        await withEnv({ NODE_ENV: mode }, async () => {
           const config = withHighseat({ reactStrictMode: true, rewrites: async () => [own] })
 
           expect(config.reactStrictMode).toBe(true)

@@ -14,7 +14,6 @@ interface FakeScript {
   src: string
   dataset: Record<string, string>
   addEventListener: (type: string, listener: ErrorListener) => void
-  /** Fires `error`, as a script an ad blocker stopped does. */
   fail: () => void
 }
 
@@ -26,8 +25,7 @@ interface Host {
 const host = globalThis as unknown as Host
 const LIVE = Symbol.for("highseat")
 
-// A script tag with the parts the client reads: its attributes and its `error` listeners, which,
-// as in a browser, a listener added twice joins once.
+// Match browser behavior by registering each error listener once.
 function createScript(dataset: Record<string, string> = {}, src = ""): FakeScript {
   const listeners = new Set<ErrorListener>()
   const script: FakeScript = {
@@ -39,7 +37,6 @@ function createScript(dataset: Record<string, string> = {}, src = ""): FakeScrip
   return script
 }
 
-// The parts of a document the client touches, with a plain array standing in for the page's scripts.
 function createDocument(scripts: FakeScript[] = []) {
   return {
     scripts,
@@ -54,7 +51,6 @@ function wait(milliseconds: number) {
 }
 
 afterEach(() => {
-  // Clears the `debug` option a test passed to `inject`.
   host.document = createDocument()
   inject({ site: "site_reset" })
   delete host.window
@@ -194,7 +190,6 @@ describe("debug", () => {
     host.window = {}
     host.document = createDocument()
     inject({ site: "site_1", debug: true })
-    // Another tool's snippet, which carries a `data-site` of its own.
     host.document = createDocument([createScript({ site: "ABCDEFGH" })])
 
     track("video_played")
@@ -274,7 +269,6 @@ describe("getAttributionId", () => {
 
   test("resolves undefined at once when the page has no tracker script", async () => {
     host.window = {}
-    // Another tool's snippet, which carries a `data-site` of its own.
     host.document = createDocument([createScript({ site: "ABCDEFGH" })])
     const started = Date.now()
 
@@ -424,7 +418,6 @@ describe("setBeforeSend", () => {
 describe("allowParams", () => {
   const ORIGIN = "https://app.test"
 
-  // The hook the tracker runs on every event, as `inject` left it on the page.
   function findHook() {
     return host.window?.highseat?.beforeSend as ((event: BeforeSendEvent) => unknown) | undefined
   }

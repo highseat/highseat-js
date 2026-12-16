@@ -8,10 +8,8 @@ interface Host {
 
 const host = globalThis as unknown as Host
 
-// A session that loads, re-renders, switches user, signs out and reloads.
 const SESSION: UserId[] = [undefined, "user_1", "user_1", 42, null, undefined]
 
-// Feeds each value through `syncIdentity` the way the hook's effect does.
 function runSession(values: UserId[]) {
   let identified: UserId
   for (const value of values) identified = syncIdentity(identified, value)

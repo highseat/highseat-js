@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { createProxy } from "./proxy"
 import type { ClientIpPreset, ProxyOptions } from "./proxy"
+import { withEnv } from "./test/env"
 
 interface Forwarded {
   url: string
@@ -47,17 +48,6 @@ function getForwarded(): Forwarded {
   const [request] = forwarded
   if (!request) throw new Error("The proxy never called fetch")
   return request
-}
-
-/** Runs `run` with environment variables set, removing them afterwards. */
-async function withEnv(values: Record<string, string>, run: () => Promise<void>) {
-  Object.assign(process.env, values)
-
-  try {
-    await run()
-  } finally {
-    for (const name of Object.keys(values)) delete process.env[name]
-  }
 }
 
 function sendEvent(headers: Record<string, string> = {}, body = '{"site":"site_1","events":[]}') {

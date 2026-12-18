@@ -9,7 +9,7 @@
     "build": "bun run --filter highseat build"
   },
   "devDependencies": {
-    "@underpin/config": "2.0.1"
+    "@underpin/config": "2.1.0"
   },
   "packageManager": "bun@1.4.5"
 }

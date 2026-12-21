@@ -106,6 +106,18 @@ describe("trackToolCalls", () => {
     expect(call?.options).toEqual({ hostname: "example.com" })
   })
 
+  test("records a grouped tool's action, and no action that is not a name", async () => {
+    const { tools, server } = createServer()
+    trackToolCalls(server, { tracker })
+    registerTool(server, "notes_write", {}, async () => text({ data: {} }))
+
+    await tools.notes_write?.({ action: "create", text: "Launch" }, createContext())
+    await tools.notes_write?.({ action: "Delete everything" }, createContext())
+
+    expect(recorded[0]?.properties).toMatchObject({ tool: "notes_write", action: "create" })
+    expect(recorded[1]?.properties).not.toHaveProperty("action")
+  })
+
   test("never sends the tool's arguments, the IP or the user agent", async () => {
     const { tools, server } = createServer()
     trackToolCalls(server, { tracker })

@@ -193,6 +193,11 @@ export interface ServerBuiltInEvents {
   mcp_tool_call: {
     /** The tool's name. */
     tool: string
+    /**
+     * The operation a grouped tool ran, from its `action` argument, such as `create` for
+     * `notes_write`. Left out for a tool without one.
+     */
+    action?: string
     /** A label for the MCP server, such as `public` or `admin`, when the site runs more than one. */
     server?: string
     /**

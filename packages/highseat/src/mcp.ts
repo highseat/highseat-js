@@ -19,6 +19,9 @@ type ToolCall = ServerBuiltInEvents["mcp_tool_call"]
 /** What the event records about the client behind a call. */
 type ToolClient = Pick<ToolCall, "client" | "client_version" | "client_source">
 
+/** Which tool a call ran and, for a grouped tool, which of its operations. */
+type ToolName = Pick<ToolCall, "tool" | "action">
+
 /** What tool calls are sent with: a tracker from `createTracker()`, or any `track()` like its. */
 export interface ToolCallTracker {
   track: (name: "mcp_tool_call", properties: ToolCall, options?: ServerEventOptions) => void
@@ -148,6 +151,15 @@ function readThrownCode(error: unknown) {
   return typeof code === "string" && ERROR_CODE.test(code) ? code : "INTERNAL_SERVER_ERROR"
 }
 
+// An `action` is one value of a grouped tool's enum, such as `get_pages`: a name, never free text.
+const ACTION = /^[a-z][a-z0-9_]{0,63}$/
+
+/** The `action` argument of a grouped tool, the one argument a call is recorded with. */
+function readAction(args: unknown): Pick<ToolCall, "action"> {
+  const action = isRecord(args) ? args.action : undefined
+  return typeof action === "string" && ACTION.test(action) ? { action } : {}
+}
+
 function isCallToolResult(value: unknown): value is CallToolResult {
   return isRecord(value) && Array.isArray(value.content)
 }
@@ -164,8 +176,9 @@ function isCallToolResult(value: unknown): value is CallToolResult {
  * ```
  *
  * Each call sends `mcp_tool_call` with the tool, the client, the status, the time it took and,
- * for a read-only tool whose result is a list, how many items it returned. The tool's arguments,
- * the caller's IP and its user agent are never sent. A call still waiting for input from the
+ * for a read-only tool whose result is a list, how many items it returned. A grouped tool's call
+ * also sends its `action` argument, which names an operation. The tool's other arguments, the
+ * caller's IP and its user agent are never sent. A call still waiting for input from the
  * client is recorded once it ends. Failures to send never reach the tool: they go to the
  * tracker's `onError`.
  */
@@ -187,11 +200,11 @@ export function trackToolCalls(server: McpServer, options: TrackToolCallsOptions
   const { tracker = { track }, server: label, hostname, waitUntil } = options
   const register = server.registerTool.bind(server) as RegisterTool
 
-  function send(tool: string, client: ToolClient, outcome: ToolOutcome, startedAt: number) {
+  function send(call: ToolName, client: ToolClient, outcome: ToolOutcome, startedAt: number) {
     tracker.track(
       "mcp_tool_call",
       {
-        tool,
+        ...call,
         ...(label ? { server: label } : {}),
         ...client,
         ...outcome,
@@ -208,6 +221,7 @@ export function trackToolCalls(server: McpServer, options: TrackToolCallsOptions
       // The context is the handler's last argument: a tool with an input schema gets its
       // arguments first.
       const context = args.at(-1) as ServerContext
+      const call = { tool: name, ...readAction(args.length > 1 ? args[0] : undefined) }
       const client = readClient(context, server)
       callClients.set(context, client)
       const startedAt = performance.now()
@@ -216,11 +230,11 @@ export function trackToolCalls(server: McpServer, options: TrackToolCallsOptions
       try {
         result = await handler(...args)
       } catch (error) {
-        send(name, client, { status: readThrownCode(error) }, startedAt)
+        send(call, client, { status: readThrownCode(error) }, startedAt)
         throw error
       }
 
-      if (isCallToolResult(result)) send(name, client, readOutcome(result, isReadOnly), startedAt)
+      if (isCallToolResult(result)) send(call, client, readOutcome(result, isReadOnly), startedAt)
       return result
     })
   }

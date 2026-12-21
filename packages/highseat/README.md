@@ -516,7 +516,7 @@ import { createApi } from "highseat/api"
 
 const api = createApi({ token: process.env.HIGHSEAT_API_KEY })
 
-const { data } = await api.getOverview({ site: "example.com", period: "30d" })
+const { data } = await api.getOverviewStats({ site: "example.com", period: "30d" })
 console.log(data.visitors)
 
 await api.createNote({ site: "example.com", body: { date: "2026-11-09", text: "Launch" } })
@@ -527,14 +527,14 @@ A method takes the path and query parameters in one object. A write takes its JS
 A list answers one page at a time. `api.paginate` walks every page for you, reading the next one only when the loop asks for it:
 
 ```ts
-for await (const row of api.paginate.getPages({ site: "example.com", period: "30d" })) {
+for await (const row of api.paginate.getPagesStats({ site: "example.com", period: "30d" })) {
   console.log(row.path, row.visitors)
 }
 
 const notes = await api.paginate.listNotes({ site: "example.com" }).toArray()
 ```
 
-To call a path rather than an operation, use `api.get()`, `api.post()`, `api.patch()` or `api.delete()`: `api.get("/sites/{site}/realtime", { path: { site: "example.com" } })`. `ApiResult<"/sites/{site}/overview">` names what a path answers.
+To call a path rather than an operation, use `api.get()`, `api.post()`, `api.patch()` or `api.delete()`: `api.get("/sites/{site}/stats/realtime", { path: { site: "example.com" } })`. `ApiResult<"/sites/{site}/stats/overview">` names what a path answers.
 
 A refused call throws `HighseatApiError`. Branch on its `code`, and quote its `requestId` to support. On a conflict, `id` names the existing row, and `issues` lists each invalid parameter.
 

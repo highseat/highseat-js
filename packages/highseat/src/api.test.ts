@@ -37,10 +37,10 @@ describe("createApi", () => {
     const { calls, fetch } = createFetch(() => Response.json({ data: { visitors: 3 } }))
     const api = createApi({ token: "hs_live_one", fetch })
 
-    const answer = await api.get("/sites/{site}/realtime", { path: { site: "example.com" } })
+    const answer = await api.get("/sites/{site}/stats/realtime", { path: { site: "example.com" } })
 
     expect(answer.data.visitors).toBe(3)
-    expect(calls[0]?.url).toBe("https://api.highseat.com/v1/sites/example.com/realtime")
+    expect(calls[0]?.url).toBe("https://api.highseat.com/v1/sites/example.com/stats/realtime")
     expect(readHeader(calls[0], "authorization")).toBe("Bearer hs_live_one")
   })
 
@@ -62,13 +62,13 @@ describe("createApi", () => {
     const { calls, fetch } = createFetch(() => Response.json({ data: [] }))
     const api = createApi({ token: "key", baseUrl: "https://api.test/v1", fetch })
 
-    await api.get("/sites/{site}/pages", {
+    await api.get("/sites/{site}/stats/pages", {
       path: { site: "a/b" },
       query: { filter: ["country:PL", "device:mobile"], cursor: undefined },
     })
 
     expect(calls[0]?.url).toBe(
-      "https://api.test/v1/sites/a%2Fb/pages?filter=country%3APL&filter=device%3Amobile",
+      "https://api.test/v1/sites/a%2Fb/stats/pages?filter=country%3APL&filter=device%3Amobile",
     )
   })
 
@@ -102,8 +102,8 @@ describe("createApi", () => {
     const { fetch } = createFetch(() => new Response(null, { status: 204 }))
     const api = createApi({ token: "key", fetch })
 
-    const answer = await api.delete("/sites/{site}/notes/{id}", {
-      path: { site: "example.com", id: "note_one" },
+    const answer = await api.delete("/sites/{site}/notes/{noteId}", {
+      path: { site: "example.com", noteId: "note_one" },
     })
 
     expect(answer).toBeUndefined()
@@ -183,11 +183,11 @@ describe("named methods", () => {
     const { calls, fetch } = createFetch(() => Response.json({ data: {}, meta: {} }))
     const api = createApi({ token: "key", baseUrl: "https://api.test/v1", fetch })
 
-    await api.getOverview({ site: "example.com", period: "30d", filter: ["country:PL"] })
+    await api.getOverviewStats({ site: "example.com", period: "30d", filter: ["country:PL"] })
 
     expect(calls[0]?.init.method).toBe("GET")
     expect(calls[0]?.url).toBe(
-      "https://api.test/v1/sites/example.com/overview?period=30d&filter=country%3APL",
+      "https://api.test/v1/sites/example.com/stats/overview?period=30d&filter=country%3APL",
     )
   })
 
@@ -195,7 +195,7 @@ describe("named methods", () => {
     const { calls, fetch } = createFetch(() => Response.json({ data: {} }))
     const api = createApi({ token: "key", fetch })
 
-    await api.updateNote({ site: "example.com", id: "note_one", body: { text: "Relaunch" } })
+    await api.updateNote({ site: "example.com", noteId: "note_one", body: { text: "Relaunch" } })
 
     expect(calls[0]?.init.method).toBe("PATCH")
     expect(calls[0]?.url).toBe("https://api.highseat.com/v1/sites/example.com/notes/note_one")
@@ -214,14 +214,14 @@ describe("paginate", () => {
     const api = createApi({ token: "key", baseUrl: "https://api.test/v1", fetch })
     const paths: string[] = []
 
-    for await (const row of api.paginate.getPages({ site: "example.com", limit: 2 })) {
+    for await (const row of api.paginate.getPagesStats({ site: "example.com", limit: 2 })) {
       paths.push(row.path)
     }
 
     expect(paths).toEqual(["/", "/pricing", "/blog"])
     expect(calls.map(call => call.url)).toEqual([
-      "https://api.test/v1/sites/example.com/pages?limit=2",
-      "https://api.test/v1/sites/example.com/pages?limit=2&cursor=second",
+      "https://api.test/v1/sites/example.com/stats/pages?limit=2",
+      "https://api.test/v1/sites/example.com/stats/pages?limit=2&cursor=second",
     ])
   })
 
@@ -229,7 +229,7 @@ describe("paginate", () => {
     const { fetch } = createFetch(answerPage)
     const api = createApi({ token: "key", fetch })
 
-    const rows = await api.paginate.getPages({ site: "example.com" }).toArray()
+    const rows = await api.paginate.getPagesStats({ site: "example.com" }).toArray()
 
     expect(rows.map(row => row.path)).toEqual(["/", "/pricing", "/blog"])
   })
@@ -238,7 +238,7 @@ describe("paginate", () => {
     const { calls, fetch } = createFetch(answerPage)
     const api = createApi({ token: "key", fetch })
 
-    for await (const row of api.paginate.getPages({ site: "example.com" })) {
+    for await (const row of api.paginate.getPagesStats({ site: "example.com" })) {
       expect(row.path).toBe("/")
       break
     }
@@ -284,7 +284,7 @@ describe("paginate", () => {
     const api = createApi({ token: "key", baseUrl: "https://api.test/v1", fetch })
 
     const properties = await api.paginate
-      .getEventProperties({ site: "example.com", name: "click_website", key: "url", limit: 500 })
+      .getPropertiesStats({ site: "example.com", name: "click_website", key: "url", limit: 500 })
       .toArray()
 
     expect(properties.flatMap(property => property.values.map(row => row.value))).toEqual([
@@ -293,8 +293,8 @@ describe("paginate", () => {
       "https://c.test",
     ])
     expect(calls.map(call => call.url)).toEqual([
-      "https://api.test/v1/sites/example.com/properties?name=click_website&key=url&limit=500",
-      "https://api.test/v1/sites/example.com/properties?name=click_website&key=url&limit=500&cursor=second",
+      "https://api.test/v1/sites/example.com/stats/properties?name=click_website&key=url&limit=500",
+      "https://api.test/v1/sites/example.com/stats/properties?name=click_website&key=url&limit=500&cursor=second",
     ])
   })
 })

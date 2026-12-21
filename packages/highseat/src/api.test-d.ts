@@ -39,7 +39,7 @@ interface OverviewAnswer {
 const api = createApi({ token: "hs_live_key" })
 
 export async function readsTypedAnswers(): Promise<void> {
-  const { data } = await api.get("/sites/{site}/realtime", { path: { site: "example.com" } })
+  const { data } = await api.get("/sites/{site}/stats/realtime", { path: { site: "example.com" } })
   const visitors: number = data.visitors
   const credential: ApiResult<"/credential"> = await api.get("/credential")
 
@@ -47,10 +47,10 @@ export async function readsTypedAnswers(): Promise<void> {
 }
 
 export async function callsOperationsByName(): Promise<void> {
-  const overview = await api.getOverview({ site: "example.com", period: "30d" })
+  const overview = await api.getOverviewStats({ site: "example.com", period: "30d" })
   const pageviews: number = overview.data.pageviews
   const pinned: Equal<typeof overview, OverviewAnswer> = true
-  const sameAnswer: ApiResult<"/sites/{site}/overview"> = overview
+  const sameAnswer: ApiResult<"/sites/{site}/stats/overview"> = overview
 
   const note = await api.createNote({
     site: "example.com",
@@ -63,7 +63,7 @@ export async function callsOperationsByName(): Promise<void> {
 }
 
 export async function walksPages(): Promise<void> {
-  const pages: PageIterator<{ path: string; visitors: number }> = api.paginate.getPages({
+  const pages: PageIterator<{ path: string; visitors: number }> = api.paginate.getPagesStats({
     site: "example.com",
     period: "30d",
   })
@@ -73,7 +73,7 @@ export async function walksPages(): Promise<void> {
   const notes = await api.paginate.listNotes({ site: "example.com" }).toArray()
   console.log(notes.map(note => note.text))
 
-  const properties = api.paginate.getEventProperties({
+  const properties = api.paginate.getPropertiesStats({
     site: "example.com",
     key: "url",
     limit: 500,
@@ -82,15 +82,15 @@ export async function walksPages(): Promise<void> {
 
   const sites = await api.paginate.listSites({ limit: 100 }).toArray()
   console.log(sites.map(site => site.domain))
-  const overviews = await api.paginate.listSiteOverviews().toArray()
+  const overviews = await api.paginate.listSitesStats().toArray()
   console.log(overviews.map(site => site.visitors))
-  const funnel = api.paginate.getFunnel({
+  const funnel = api.paginate.getFunnelResults({
     site: "example.com",
-    id: "fnl_one",
+    funnelId: "fnl_one",
     breakdown: "country",
   })
   for await (const row of funnel) console.log(row.name)
-  const preview = api.paginate.getFunnelPreview({
+  const preview = api.paginate.getFunnelStats({
     site: "example.com",
     step: ["page:/pricing", "event:Signup"],
   })
@@ -102,33 +102,33 @@ export async function refusesMistakes(): Promise<void> {
   await api.get("/nothing")
 
   // @ts-expect-error A route with a path parameter needs it.
-  await api.get("/sites/{site}/realtime")
+  await api.get("/sites/{site}/stats/realtime")
 
   // @ts-expect-error `/credential` takes no POST.
   await api.post("/credential")
 
-  await api.get("/sites/{site}/overview", {
+  await api.get("/sites/{site}/stats/overview", {
     path: { site: "example.com" },
     // @ts-expect-error A query parameter the route does not take.
     query: { nothing: "1" },
   })
 
   // @ts-expect-error A named method needs its path parameter.
-  await api.getOverview({ period: "30d" })
+  await api.getOverviewStats({ period: "30d" })
 
   // @ts-expect-error A query parameter the operation does not take.
-  await api.getOverview({ site: "example.com", nothing: "1" })
+  await api.getOverviewStats({ site: "example.com", nothing: "1" })
 
   // @ts-expect-error A write needs its body.
   await api.createNote({ site: "example.com" })
 
-  const overview = await api.getOverview({ site: "example.com" })
+  const overview = await api.getOverviewStats({ site: "example.com" })
   // @ts-expect-error The overview answers no rows.
   console.log(overview.data.path)
 
   // @ts-expect-error The overview is not a list, so it has no iterator.
-  api.paginate.getOverview({ site: "example.com" })
+  api.paginate.getOverviewStats({ site: "example.com" })
 
   // @ts-expect-error The iterator walks the cursor itself.
-  api.paginate.getPages({ site: "example.com", cursor: "next" })
+  api.paginate.getPagesStats({ site: "example.com", cursor: "next" })
 }

@@ -115,7 +115,7 @@ export type ApiResult<Path extends keyof paths, Name extends Method = "get"> = R
 
 /**
  * A client of the Highseat API. Each operation is a method named by its operation id, such as
- * `getOverview()` or `createNote()`, and `get`, `post`, `patch` and `delete` call any path.
+ * `getOverviewStats()` or `createNote()`, and `get`, `post`, `patch` and `delete` call any path.
  */
 export interface HighseatApi extends NamedMethods {
   /** Calls a path with `GET`. */
@@ -128,7 +128,7 @@ export interface HighseatApi extends NamedMethods {
   delete: Call<"delete">
   /**
    * Walks a list across its cursor pages, as in
-   * `for await (const row of api.paginate.getPages({ site }))`.
+   * `for await (const row of api.paginate.getPagesStats({ site }))`.
    */
   paginate: PaginateMethods
 }
@@ -310,9 +310,9 @@ async function parseFailure(response: Response): Promise<ApiFailure> {
  * import { createApi } from "highseat/api"
  *
  * const api = createApi({ token: process.env.HIGHSEAT_API_KEY })
- * const { data } = await api.getOverview({ site: "example.com", period: "30d" })
+ * const { data } = await api.getOverviewStats({ site: "example.com", period: "30d" })
  *
- * for await (const row of api.paginate.getPages({ site: "example.com" })) {
+ * for await (const row of api.paginate.getPagesStats({ site: "example.com" })) {
  *   console.log(row.path, row.visitors)
  * }
  * ```

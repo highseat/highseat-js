@@ -1,5 +1,19 @@
 # highseat
 
+## 0.14.0
+
+### Minor Changes
+
+- Breaking: `highseat/api` follows the API's new operation names and paths. The API has no aliases for the old ones, so update every call when you upgrade.
+
+  - Reports are `get<Report>Stats` under `/sites/{site}/stats/`: `getOverview()` is `getOverviewStats()`, `getPages()` is `getPagesStats()`, and the same for every report. `getGoalConversions()` is `getConversionsStats()`, `getRevenueByProduct()` is `getProductsStats()`, `getEventProperties()` is `getPropertiesStats()` and `getEvent()` is `getEventStats()`, whose path parameter is now `event`.
+  - `listSiteOverviews()` is `listSitesStats()` at `/stats/sites`.
+  - `getFunnel()` now answers the saved funnel. `getFunnelResults()` evaluates it, at `/sites/{site}/funnels/{funnelId}/results`, and `getFunnelPreview()` is `getFunnelStats()`.
+  - `getInstallStatus()`, `getFilterValues()` and `getCatalog()` are `getSiteInstallStatus()`, `getSiteFilterValues()` and `getSiteCatalog()`. `dimension` and `kind` move from the path to the query.
+  - A row's id parameter is named after its resource: `noteId`, `goalId`, `funnelId`, `reportId`, `shareLinkId` and `exportId` in place of `id`.
+- Exports now return gzipped CSV files. Use `downloadUrl` for raw events and `importedDownloadUrl` for imported daily totals and breakdowns when available.
+- `trackToolCalls()` from `highseat/mcp` records a grouped tool's `action` argument as the `action` property of `mcp_tool_call`, so a tool such as `notes_write` reports which operation each call ran. It sends the value only when it is a snake_case name, and still sends none of the tool's other arguments.
+
 ## 0.13.0
 
 ### Minor Changes

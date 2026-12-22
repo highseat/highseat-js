@@ -1,4 +1,4 @@
-import { track } from "highseat"
+import { getEventAttributes, track } from "highseat"
 
 declare module "highseat" {
   interface Register {
@@ -39,3 +39,14 @@ track(`view_${slug}`)
 
 // @ts-expect-error A name outside the template is not an event in strict mode.
 track(`open_${slug}`, { variant: "b" })
+
+getEventAttributes("signup", { plan: "pro" })
+
+// @ts-expect-error A misspelt name is not an event in strict mode.
+getEventAttributes("singup", { plan: "pro" })
+
+// @ts-expect-error A registered property takes only its declared values.
+getEventAttributes("signup", { plan: "enterprise" })
+
+// @ts-expect-error A registered event with a required property needs its properties.
+getEventAttributes("signup")

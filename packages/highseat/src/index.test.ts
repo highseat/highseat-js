@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test, vi } from "vitest"
 import {
   getAttributionId,
+  getEventAttributes,
   identify,
   inject,
   setBeforeSend,
@@ -106,6 +107,23 @@ describe("track and identify", () => {
   test("do nothing on a server", () => {
     expect(() => identify("user_1")).not.toThrow()
     expect(() => track("404")).not.toThrow()
+  })
+})
+
+test("getEventAttributes writes the name, and the properties as JSON when there are any", () => {
+  expect(getEventAttributes("login")).toEqual({ "data-highseat-event": "login" })
+  expect(
+    getEventAttributes("plan_opened", {
+      planId: "pro",
+      seats: 3,
+      coupon: null,
+      source: undefined,
+      revenue: { amount: 4999, currency: "USD" },
+    }),
+  ).toEqual({
+    "data-highseat-event": "plan_opened",
+    "data-highseat-props":
+      '{"planId":"pro","seats":3,"coupon":null,"revenue":{"amount":4999,"currency":"USD"}}',
   })
 })
 

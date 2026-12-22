@@ -398,6 +398,35 @@ export function track<Name extends TrackName>(name: Name, ...args: TrackArgs<Nam
   call("track", properties === undefined ? [name] : [name, properties])
 }
 
+/** The attributes {@link getEventAttributes} returns, for the tracker to read on a click. */
+export interface EventAttributes {
+  /** The event's name. */
+  "data-highseat-event": string
+  /** The event's properties as JSON. Left out when the event has none. */
+  "data-highseat-props"?: string
+}
+
+/**
+ * The attributes that make a link or a button send an event when clicked, and a form when
+ * submitted. It takes what {@link track} takes. The event replaces the automatic
+ * `outbound_link_click` or `file_download`, while a `track` call in a link's `onClick` is sent
+ * on top of it. A click before the tracker has loaded is not recorded.
+ *
+ * ```tsx
+ * <a href={href} {...getEventAttributes("click_website", { source: "sidebar" })} />
+ * ```
+ */
+export function getEventAttributes<Name extends TrackName>(
+  name: Name,
+  ...args: TrackArgs<Name>
+): EventAttributes {
+  const [properties] = args
+  return {
+    "data-highseat-event": name,
+    ...(properties && { "data-highseat-props": JSON.stringify(properties) }),
+  }
+}
+
 /**
  * Links the visitor to a user id from your own system, on this event and every later one, across
  * visits. `null` clears it at sign-out. An empty or `undefined` id is ignored, so

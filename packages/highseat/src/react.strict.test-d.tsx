@@ -1,28 +1,12 @@
-import { type EventName, track, type TrackArgs } from "highseat"
+import { type EventName, getEventAttributes, type TrackArgs } from "highseat"
 import type { ComponentProps } from "react"
 
 interface TrackedLinkProps<Name extends EventName> extends ComponentProps<"a"> {
   event: [name: Name, ...args: TrackArgs<Name>]
 }
 
-export function TrackedLink<Name extends EventName>({
-  event,
-  href,
-  onClick,
-  ...props
-}: TrackedLinkProps<Name>) {
-  const [name, ...args] = event
-
-  return (
-    <a
-      href={href}
-      {...props}
-      onClick={clickEvent => {
-        track(name, ...args)
-        onClick?.(clickEvent)
-      }}
-    />
-  )
+export function TrackedLink<Name extends EventName>({ event, ...props }: TrackedLinkProps<Name>) {
+  return <a {...getEventAttributes(...event)} {...props} />
 }
 
 export const PRICING_LINK = (

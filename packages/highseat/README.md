@@ -14,7 +14,7 @@ Switching from Plausible? [Migrate from Plausible](https://highseat.com/guides/m
 
 | Import | Contents | Needs |
 | --- | --- | --- |
-| `highseat` | `track()`, `identify()`, `getAttributionId()`, `inject()` and `setBeforeSend()` | Nothing |
+| `highseat` | `track()`, `getEventAttributes()`, `identify()`, `getAttributionId()`, `inject()` and `setBeforeSend()` | Nothing |
 | `highseat/react` | `<Highseat />`, `<Embed />`, `useIdentify()` and `useBeforeSend()` | React |
 | `highseat/next` | `<Highseat />`, `<Embed />`, `useIdentify()`, `useBeforeSend()`, `createProxy()` and `withHighseat()` for Next.js | Next.js |
 | `highseat/proxy` | `createProxy()`, a first-party proxy for any runtime with `fetch` | Nothing |
@@ -206,6 +206,22 @@ declare module "highseat" {
 ```
 
 Without `strict: true`, any other name still compiles as a custom event. The declarations are types only and add nothing to your bundle.
+
+### Tracked links
+
+`getEventAttributes()` gives a link its own event. It takes the same name and properties as `track()`, with the same type checks, and returns the attributes the tracker reads on a click:
+
+```tsx
+import { getEventAttributes } from "highseat"
+
+<a href="https://example.com" {...getEventAttributes("click_website", { source: "sidebar" })}>
+  Visit the site
+</a>
+```
+
+The link sends that event in place of the automatic `outbound_link_click` or `file_download`. Pass the address as a `url` property if you want it in your event. A `track()` call in the link's `onClick` runs after the automatic event, so one click on a link to another site counts as two. The attributes also work on a button, and on a form, which sends the event on submit. They need no client component.
+
+A click before the tracker has loaded is not recorded, while a `track()` call waits for it. A declared click is not logged by `debug` either.
 
 ### Identify users
 

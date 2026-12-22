@@ -1,5 +1,11 @@
 # highseat
 
+## 0.15.0
+
+### Minor Changes
+
+- Add `getEventAttributes()`, which gives a link its own event and sends exactly one event per click. Spread it on the element: `<a href={href} {...getEventAttributes("click_website", { source: "sidebar" })} />`. It takes the same name and properties as `track()`, with the same type checks. The event replaces the automatic `outbound_link_click` or `file_download`, and carries the address only if you pass it as a property such as `url`. A `track()` call in the `onClick` of a link to another site is sent on top of the automatic event, so move those calls to `getEventAttributes()`.
+
 ## 0.14.0
 
 ### Minor Changes
